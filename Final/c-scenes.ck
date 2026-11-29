@@ -77,7 +77,7 @@ public class Gamma extends Scene
                     if( msg.data2 == extensions.roots[i] ) // look up the notes which we are applying extensions to
                     {
                         // handle extensions
-                        spork ~ outStack( extensions.extensions[msg.data2], 1::samp, states.released[msg.data2], out );
+                        this.children << spork ~ outStack( extensions.extensions[msg.data2], 1::samp, states.released[msg.data2], out );
                     }
                 }
             }
@@ -220,16 +220,16 @@ public class Theta extends Scene
                 {
                     if( msg.data2 == extensions.roots[i] ) // look up the notes which we are applying extensions to
                     {
-                        // handle extensions
-                        spork ~ outStack( extensions.extensions[msg.data2], [ 46, 64, 23, 52 ], 1::ms, states.released[msg.data2], out );
+                        // handle extensions push into stack of shreds
+                        this.children << spork ~ outStack( extensions.extensions[msg.data2], [ 46, 64, 23, 52 ], 1::ms, states.released[msg.data2], out );
                         // if we're playing the full chord
                         if( states.noteStates[a4] && states.noteStates[db5] )
                         {
-                            spork ~ firstChordTimer( out );
+                            this.children << spork ~ firstChordTimer( out );
                         }
                         else if( states.noteStates[g4] && states.noteStates[e5] )
                         {
-                            spork ~ secondChordTimer( out );
+                            this.children << spork ~ secondChordTimer( out );
                         }
                     }
                 }
@@ -266,7 +266,7 @@ public class Theta extends Scene
                 if( !phraseStates[note] )
                 {
                     Math.random2( 1, 8 ) * 8 => int length;
-                    spork ~ outPhrase( repetition( [ note ], length ), interleaveNoteOff( crescendo( length, 20, 120 ), 0 ), [ ( 1 + Math.abs( oct ) ) * 140::ms, 40::ms ], exit, out );
+                    this.children << spork ~ outPhrase( repetition( [ note ], length ), interleaveNoteOff( crescendo( length, 20, 120 ), 0 ), [ ( 1 + Math.abs( oct ) ) * 140::ms, 40::ms ], exit, out );
                     1 => phraseStates[note];
                }
             }
@@ -307,7 +307,7 @@ public class Theta extends Scene
                 if( !phraseStates[note] )
                 {
                     Math.random2( 1, 8 ) * 8 => int length;
-                    spork ~ outPhrase( repetition( [ note, note + 3, note + 4, note + 12 ], length ), interleaveNoteOff( crescendo( 2 * length, 35, 85 ), 0 ), [ 148::ms, 1::ms ], exit, out );
+                    this.children << spork ~ outPhrase( repetition( [ note, note + 3, note + 4, note + 12 ], length ), interleaveNoteOff( crescendo( 2 * length, 35, 85 ), 0 ), [ 148::ms, 1::ms ], exit, out );
                     1 => phraseStates[note];
                 }
             }

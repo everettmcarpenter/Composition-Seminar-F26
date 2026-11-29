@@ -210,12 +210,31 @@ public class Scene
     // reference incase we don't actually need them
     SceneExtensions @ extensions;
     GlobalStates @ states;
+    Shred children[0];
     // human error
     0.05 => static float human;
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 
 
+    // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    //              cleanup
+    // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    // cleanup
+    fun void cleanup()
+    {
+        // wait for everyone
+        me.yield();
+        
+        // terminate
+        for( int i; i < this.children.size(); i++ )
+        {
+            if( this.children[i] != null )
+                this.children[i].exit();
+        }
+
+        cherr <= "Cleaning up all shreds." <= IO.nl();
+    }
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
     //              stack
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 

@@ -66,6 +66,9 @@ Gamma gamma( states );
 Lambda lambda( states );
 Phi phi( states );
 Theta theta( states );
+Rho rho( states );
+Pi mypi( states );
+Epsilon epsilon( states );
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 
@@ -156,34 +159,60 @@ MidiTools.flush( disklavierOut );
 // transition scene
 fun void transitionScene( int sceneTo ) // should be called using the enums
 {
-    // flush all
-    MidiTools.flush( disklavierOut );
     // transition
-    if( sceneTo >= ALPHA && sceneTo <= EPSILON )
+    if( sceneTo >= ALPHA && sceneTo <= EPSILON && sceneTo != activeScene )
+    {
+        // flush all
+        MidiTools.flush( disklavierOut );
+        cleanupScene();
+        // swap
         sceneTo => activeScene;
-    // message
-    cherr <= "Transitioning scenes . . . ";
-    if( sceneTo == ALPHA )
-        cherr <= "alpha";
-    else if( sceneTo == BETA )
-        cherr <= "beta";
-    else if( sceneTo == GAMMA )
-        cherr <= "gamma";
-    else if( sceneTo == LAMBDA )
-        cherr <= "lambda";
-    else if( sceneTo == PHI )
-        cherr <= "phi";
-    else if( sceneTo == THETA )
-        cherr <= "theta";
-    else if( sceneTo == RHO )
-        cherr <= "rho";
-    else if( sceneTo == PI )
-        cherr <= "pi";
-    else if( sceneTo == EPSILON )
-        cherr <= "epsilon";
+        // message
+        cherr <= "Transitioning scenes . . . ";
+        if( sceneTo == ALPHA )
+            cherr <= "alpha";
+        else if( sceneTo == BETA )
+            cherr <= "beta";
+        else if( sceneTo == GAMMA )
+            cherr <= "gamma";
+        else if( sceneTo == LAMBDA )
+            cherr <= "lambda";
+        else if( sceneTo == PHI )
+            cherr <= "phi";
+        else if( sceneTo == THETA )
+            cherr <= "theta";
+        else if( sceneTo == RHO )
+            cherr <= "rho";
+        else if( sceneTo == PI )
+            cherr <= "pi";
+        else if( sceneTo == EPSILON )
+            cherr <= "epsilon";
 
-    // go
-    cherr <= IO.nl();
+        // go
+        cherr <= IO.nl();
+    }
+}
+
+fun void cleanupScene()
+{
+    if( activeScene == ALPHA )
+        alpha.cleanup();
+    else if( activeScene == BETA )
+        beta.cleanup();
+    else if( activeScene == GAMMA )
+        gamma.cleanup();
+    else if( activeScene == LAMBDA )
+        lambda.cleanup();
+    else if( activeScene == PHI )
+        phi.cleanup();
+    else if( activeScene == THETA )
+        theta.cleanup();
+    else if( activeScene == RHO )
+        rho.cleanup();
+    else if( activeScene == PI )
+        mypi.cleanup();
+    else if( activeScene == EPSILON )
+        epsilon.cleanup();
 }
 
 // decrypt keyboard and edit global variables
