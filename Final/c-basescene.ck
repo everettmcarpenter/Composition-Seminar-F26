@@ -66,12 +66,12 @@ public class NoteOn extends MidiMsg
         if( MidiTools.midiRangeCheck( note ) )
             note => this.data2;
         else
-            <<< "NoteOn: error occured, note outside of [0,127] range passed." >>>;
+           <<< "NoteOn: error occured, note outside of [0,127] range passed.", note >>>;
         // delcare velocity 
         if( MidiTools.midiRangeCheck( velocity ) )
             velocity => this.data3;
         else
-            <<< "NoteOn: error occured, velocity outside of [0,127] range passed." >>>;
+            <<< "NoteOn: error occured, velocity outside of [0,127] range passed.", note >>>;
     }
 }
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
@@ -95,7 +95,7 @@ public class NoteOff extends MidiMsg
         if( MidiTools.midiRangeCheck( note ) )
             note => this.data2;
         else
-            <<< "NoteOff: error occured, note outside of [0,127] range passed." >>>;
+            <<< "NoteOff: error occured, note outside of [0,127] range passed.", note >>>;
         // velocity will always be 0
         0 => this.data3;
     }
