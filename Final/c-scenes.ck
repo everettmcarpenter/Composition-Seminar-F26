@@ -97,11 +97,80 @@ public class Phi extends Scene
     }
 }
 
+public class Pi extends Scene
+{
+    fun void Pi( GlobalStates handler )
+    {
+        handler @=> states; // now we have universal knowledge of note states
+    }
+}
+
+public class Epsilon extends Scene
+{
+    fun void Epsilon( GlobalStates handler )
+    {
+        handler @=> states; // now we have universal knowledge of note states
+    }
+}
+
+public class Rho extends Scene
+{
+    fun void Rho( GlobalStates handler )
+    {
+        handler @=> states; // now we have universal knowledge of note states
+    }
+}
+
 public class Lambda extends Scene
 {
     fun void Lambda( GlobalStates handler )
     {
         handler @=> states; // now we have universal knowledge of note states
+    }
+
+    77 => int f5;
+    74 => int d5;
+    70 => int bb4;
+    69 => int a4;
+    73 => int cs5;
+
+    // init with the desired extensions
+    this.extend(
+        [
+            [ 0 ],
+        ]    
+    );
+
+    // how does this scene respond?
+    // when this scene is active, all midi messages are sent to it
+    // no other processing should be done
+    fun void handleInput( MidiMsg @ msg, MidiOut @ out )
+    {
+        // state update
+        updateState( msg );
+
+        // handle input
+        if( msg.data1 == MidiCodes.CC )
+        {
+            ;
+        }
+        else if( msg.data1 == MidiCodes.NOTEON )
+        {
+            if( msg.data3 )
+            {
+                for( int i; i < extensions.roots.size(); i++ )
+                {
+                    if( msg.data2 == extensions.roots[i] ) // look up the notes which we are applying extensions to
+                    {
+                        ;
+                    }
+                }
+            }
+        }
+        else if( msg.data1 == MidiCodes.NOTEOFF )
+        {
+            ;
+        }
     }
 }
 

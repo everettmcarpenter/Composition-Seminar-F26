@@ -31,7 +31,7 @@ else if( me.args() == 3 )
     me.arg( 0 ) => Std.atoi => controllerID;
     me.arg( 1 ) => Std.atoi => disklavierInID;
     me.arg( 2 ) => Std.atoi => disklavierOutID;
-    0 => usingController;
+    1 => usingController;
     1 => usingDisk;
 }
 if( me.args() == 4 )
@@ -99,12 +99,15 @@ if( usingDisk )
 // exit ticket
 Event exit;
 
-1 => int ALPHA; int ALPHA_MSG; // the midi note or cc value corresponding with alpha
-2 => int BETA; int BETA_MSG;
-3 => int GAMMA; int GAMMA_MSG;
-4 => int LAMBDA; int LAMBDA_MSG;
-5 => int PHI; int PHI_MSG;
-6 => int THETA; int THETA_MSG;
+1 => int ALPHA; 90 => int ALPHA_MSG; // the pc corresponding with alpha
+2 => int BETA; 91 => int BETA_MSG;
+3 => int GAMMA; 92 => int GAMMA_MSG;
+4 => int LAMBDA; 93 => int LAMBDA_MSG;
+5 => int PHI; 94 => int PHI_MSG;
+6 => int THETA; 95 => int THETA_MSG;
+7 => int RHO; 96 => int RHO_MSG;
+8 => int PI; 97 => int PI_MSG;
+9 => int EPSILON; 98 => int EPSILON_MSG;
 // current scene
 THETA => int activeScene; 
 /* scene enum
@@ -153,8 +156,34 @@ MidiTools.flush( disklavierOut );
 // transition scene
 fun void transitionScene( int sceneTo ) // should be called using the enums
 {
-    if( sceneTo >= ALPHA && sceneTo <= THETA )
+    // flush all
+    MidiTools.flush( disklavierOut );
+    // transition
+    if( sceneTo >= ALPHA && sceneTo <= EPSILON )
         sceneTo => activeScene;
+    // message
+    cherr <= "Transitioning scenes . . . ";
+    if( sceneTo == ALPHA )
+        cherr <= "alpha";
+    else if( sceneTo == BETA )
+        cherr <= "beta";
+    else if( sceneTo == GAMMA )
+        cherr <= "gamma";
+    else if( sceneTo == LAMBDA )
+        cherr <= "lambda";
+    else if( sceneTo == PHI )
+        cherr <= "phi";
+    else if( sceneTo == THETA )
+        cherr <= "theta";
+    else if( sceneTo == RHO )
+        cherr <= "rho";
+    else if( sceneTo == PI )
+        cherr <= "pi";
+    else if( sceneTo == EPSILON )
+        cherr <= "epsilon";
+
+    // go
+    cherr <= IO.nl();
 }
 
 // decrypt keyboard and edit global variables
@@ -202,12 +231,7 @@ fun void controllerShred( MidiIn @ c )
 
         while( c.recv( msg ) )
         {
-            // cc
-            if( msg.data1 == MidiCodes.CC )
-            {
-                ;
-            }
-            else if( msg.data1 == MidiCodes.NOTEON )
+            if( msg.data1 == MidiCodes.PROGRAMCHANGE )
             {
                 if( msg.data2 == ALPHA_MSG )
                     transitionScene( ALPHA );
@@ -215,14 +239,18 @@ fun void controllerShred( MidiIn @ c )
                     transitionScene( BETA );
                 else if( msg.data2 == GAMMA_MSG )
                     transitionScene( GAMMA );
+                else if( msg.data2 == LAMBDA_MSG )
+                    transitionScene( LAMBDA );
                 else if( msg.data2 == PHI_MSG )
                     transitionScene( PHI );
                 else if( msg.data2 == THETA_MSG )
                     transitionScene( THETA );
-            }
-            else if( msg.data1 == MidiCodes.NOTEOFF )
-            {
-                ;
+                else if( msg.data2 == RHO_MSG )
+                    transitionScene( RHO );
+                else if( msg.data2 == PI_MSG )
+                    transitionScene( PI );
+                else if( msg.data2 == EPSILON_MSG )
+                    transitionScene( EPSILON );
             }
         }
     }

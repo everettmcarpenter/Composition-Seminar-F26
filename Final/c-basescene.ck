@@ -7,6 +7,11 @@ public class MidiCodes
     0xB0 => static int CC;
     0x80 => static int NOTEOFF;
     0x90 => static int NOTEON;
+    0xC1 => static int PROGRAMCHANGE;
+
+    // behringer specific
+    27 => static int EXPRESSION_ONE;
+    7 => static int EXPRESSION_TWO;
 
     1 => static int disklavier; // if using disklavier, effects the definition of certain functions
 }
@@ -21,7 +26,7 @@ public class MidiTools
 {
     fun static int midiRangeCheck( int in )
     {
-        if( in <= 0 )
+        if( in < 0 )
             return 0;
         else if( in > 127 )
             return 0;
