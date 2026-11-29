@@ -308,6 +308,14 @@ fun void disklavierShred( MidiIn @ in, MidiOut @ out )
             {
                 gamma.handleInput( msg, out );
             }
+            else if( activeScene == EPSILON )
+            {
+                epsilon.handleInput( msg, out );
+            }
+            else if( activeScene == LAMBDA )
+            {
+                lambda.handleInput( msg, out );
+            }
         }
     }
 }

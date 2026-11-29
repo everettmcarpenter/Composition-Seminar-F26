@@ -34,6 +34,11 @@ public class MidiTools
             return in;
     }
 
+    fun static float midi2float( int midi )
+    {
+        return midi / 127.0;
+    }
+
     // all this is going to handle is the formatting of the message, 
     // you must handle the timing, the note off, and everything else
     fun static void noteOn( int note, int velocity, MidiOut @ out )
@@ -97,7 +102,7 @@ public class NoteOff extends MidiMsg
             MidiCodes.NOTEOFF => this.data1;
 
         // declare note
-        if( MidiTools.midiRangeCheck( note ) )
+        if( MidiTools.midiRangeCheck( note ) + 1 )
             note => this.data2;
         else
             <<< "NoteOff: error occured, note outside of [0,127] range passed.", note >>>;
@@ -197,6 +202,14 @@ public class Scene
     {
         if( msg.data1 == MidiCodes.NOTEON || msg.data1 == MidiCodes.NOTEOFF )
             states.update( msg.data2 );
+    }
+
+    fun int[] createVelocityRow( int base, int size, int magnitude )
+    {
+        int vel[0];
+        for( int i; i < size; i++ )
+            vel << Math.random2( 0, magnitude ) + base;
+        return vel;
     }
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 

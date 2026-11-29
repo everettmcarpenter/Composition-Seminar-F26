@@ -111,6 +111,157 @@ public class Epsilon extends Scene
     {
         handler @=> states; // now we have universal knowledge of note states
     }
+
+    59 => int b3;
+    60 => int c4;
+    61 => int cs4;
+    66 => int fs4;
+    67 => int g4;
+    68 => int ab4;
+    53 => int f3;
+    55 => int g3;
+    38 => int d2;
+    35 => int b1;
+
+    float volume;
+
+    // how does this scene respond?
+    // when this scene is active, all midi messages are sent to it
+    // no other processing should be done
+    fun void handleInput( MidiMsg @ msg, MidiOut @ out )
+    {
+        // state update
+        updateState( msg );
+
+        // handle input
+        if( msg.data1 == MidiCodes.CC )
+        {
+            if( msg.data2 == MidiCodes.EXPRESSION_ONE )
+            {
+                MidiTools.midi2float( msg.data3 ) => volume;
+                <<< "probability volume: ", volume, msg.data3 >>>;
+            }
+        }
+        else if( msg.data1 == MidiCodes.NOTEON )
+        {
+            if( msg.data3 )
+            {
+                // bar 1, bernouli style
+                if( states.noteStates[c4] && states.noteStates[ab4] && states.noteStates[f3] && states.noteStates[d2] )
+                {
+                    if( Math.randomf() < 0.28 )
+                    {
+                        this.children << spork ~ outStack( [81],
+                                                            [msg.data3 * volume $ int],
+                                                            0::ms,
+                                                            states.released[d2],
+                                                            out );
+                    }
+                    else if( Math.randomf() < 0.35 )
+                    {
+                        this.children << spork ~ outStack( [83],
+                                                            [msg.data3 * volume $ int],
+                                                            0::ms,
+                                                            states.released[d2],
+                                                            out );
+                    }
+                    else if( Math.randomf() < 0.40 )
+                    {
+                        this.children << spork ~ outStack( [83],
+                                                            [msg.data3],
+                                                            0::ms,
+                                                            states.released[d2],
+                                                            out );
+                    }
+                } // bar 2
+                else if( states.noteStates[c4] && states.noteStates[ab4] && states.noteStates[f3] && states.noteStates[b1] )
+                {
+                    if( Math.randomf() < 0.42 )
+                    {
+                        this.children << spork ~ outStack( [75],
+                                                            [msg.data3 * volume $ int],
+                                                            0::ms,
+                                                            states.released[b1],
+                                                            out );
+                    }
+                    else if( Math.randomf() < 0.80 )
+                    {
+                        this.children << spork ~ outStack( [84],
+                                                            [msg.data3 * volume $ int],
+                                                            0::ms,
+                                                            states.released[b1],
+                                                            out );
+                    }
+                    else if( Math.randomf() < 0.72 )
+                    {
+                        this.children << spork ~ outStack( [100],
+                                                            [msg.data3 * volume $ int],
+                                                            0::ms,
+                                                            states.released[b1],
+                                                            out );
+                    }
+                } // bar 3
+                else if( states.noteStates[cs4] && states.noteStates[g4] && states.noteStates[f3] && states.noteStates[b1] )
+                {
+                    if( Math.randomf() < 0.91 )
+                    {
+                        this.children << spork ~ outStack( [79],
+                                                            [msg.data3 * volume $ int],
+                                                            0::ms,
+                                                            states.released[b1],
+                                                            out );
+                    }
+                    else if( Math.randomf() < 0.62 )
+                    {
+                        this.children << spork ~ outStack( [84],
+                                                            [msg.data3 * volume $ int],
+                                                            0::ms,
+                                                            states.released[b1],
+                                                            out );
+                    }
+                    else if( Math.randomf() < 0.72 )
+                    {
+                        this.children << spork ~ outStack( [86],
+                                                            [msg.data3 * volume $ int],
+                                                            0::ms,
+                                                            states.released[b1],
+                                                            out );
+                    }
+                } // bar 4
+                else if( states.noteStates[b3] && states.noteStates[fs4] && states.noteStates[g3] && states.noteStates[b1] )
+                {
+                    if( Math.randomf() < 0.55 )
+                    {
+                        this.children << spork ~ outStack( [fs4 + 12],
+                                                            [msg.data3 * volume $ int],
+                                                            0::ms,
+                                                            states.released[b1],
+                                                            out );
+                    }
+                    else if( Math.randomf() < 0.64 )
+                    {
+                        this.children << spork ~ outStack( [81],
+                                                            [msg.data3 * volume $ int],
+                                                            0::ms,
+                                                            states.released[b1],
+                                                            out );
+                    }
+                    else if( Math.randomf() < 0.91 )
+                    {
+                        this.children << spork ~ outStack( [95],
+                                                            [msg.data3 * volume $ int],
+                                                            0::ms,
+                                                            states.released[b1],
+                                                            out );
+                    }
+                }
+            }
+        }
+        else if( msg.data1 == MidiCodes.NOTEOFF )
+        {
+            ;
+        }
+    }
 }
 
 public class Rho extends Scene
@@ -137,7 +288,11 @@ public class Lambda extends Scene
     // init with the desired extensions
     this.extend(
         [
-            [ 0 ],
+            [ f5, a4 + 24 ],
+            [ d5, a4 + 24 ],
+            [ bb4, d5 + 24 ],
+            [ a4, a4 + 24 ],
+            [ cs5, f5 + 13 ]
         ]    
     );
 
@@ -162,7 +317,12 @@ public class Lambda extends Scene
                 {
                     if( msg.data2 == extensions.roots[i] ) // look up the notes which we are applying extensions to
                     {
-                        ;
+                        // handle extensions push into stack of shreds
+                        this.children << spork ~ outStack( extensions.extensions[msg.data2], 
+                                                           createVelocityRow( msg.data3, 2, 12 ), 
+                                                           1::ms, 
+                                                           states.released[msg.data2], 
+                                                           out );
                     }
                 }
             }
@@ -221,7 +381,11 @@ public class Theta extends Scene
                     if( msg.data2 == extensions.roots[i] ) // look up the notes which we are applying extensions to
                     {
                         // handle extensions push into stack of shreds
-                        this.children << spork ~ outStack( extensions.extensions[msg.data2], [ 46, 64, 23, 52 ], 1::ms, states.released[msg.data2], out );
+                        this.children << spork ~ outStack( extensions.extensions[msg.data2], 
+                                                           createVelocityRow( msg.data3, 4, 12 ), 
+                                                           1::ms, 
+                                                           states.released[msg.data2], 
+                                                           out );
                         // if we're playing the full chord
                         if( states.noteStates[a4] && states.noteStates[db5] )
                         {
