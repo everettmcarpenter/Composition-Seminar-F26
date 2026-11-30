@@ -37,23 +37,67 @@ public class Gamma extends Scene
         handler @=> states; // now we have universal knowledge of note states
     }
 
-    34 => int bb1;
-    37 => int db2;
-    43 => int ab2;
-    45 => int bb2;
-    48 => int c3;
-    49 => int db3;
-    51 => int e3;
-    57 => int bb3;
-    73 => int db5;
-    76 => int e5;
+    float volumeOne;
+    float volumeTwo;
 
-    // init with the desired extensions
-    this.extend(
-        [
-            [ 0 ],
-        ]    
-    );
+    // long midi delay
+    fun void l_delayMidiMsg( MidiMsg @ msg, dur t, MidiOut @ out )
+    {
+        t => now;
+        copyMidiMsg( msg ) @=> MidiMsg send;
+        send.data3 * volumeOne $ int => send.data3;
+        out.send( msg );
+    }
+
+    // long feedback midi delay
+    fun void lf_delayMidiMsg( MidiMsg @ msg, dur t, float feedback, MidiOut @ out )
+    {
+        // local copy
+        copyMidiMsg( msg ) @=> MidiMsg send;
+
+        // feedback
+        while( send.data3 >= 1 )
+        {
+            t => now;
+            send.data3 * volumeOne * feedback $ int => send.data3;
+            <<< send.data3 >>>;
+            out.send( msg );
+        }
+    }
+
+    // short midi delay
+    fun void s_delayMidiMsg( MidiMsg @ msg, dur t, MidiOut @ out )
+    {
+        t => now;
+        copyMidiMsg( msg ) @=> MidiMsg send;
+        send.data3 * volumeTwo $ int => send.data3;
+        out.send( msg );
+    }
+
+    // short feedback midi delay
+    fun void sf_delayMidiMsg( MidiMsg @ msg, dur t, float feedback, MidiOut @ out )
+    {
+        // local copy
+        copyMidiMsg( msg ) @=> MidiMsg send;
+
+        // feedback
+        while( send.data3 >= 1 )
+        {
+            t => now;
+            send.data3 * volumeTwo * feedback $ int => send.data3;
+            <<< send.data3 >>>;
+            out.send( msg );
+        }
+    }
+
+    fun MidiMsg copyMidiMsg( MidiMsg @ msg )
+    {
+        MidiMsg retval;
+        msg.data1 => retval.data1;
+        msg.data2 => retval.data2;
+        msg.data3 => retval.data3;
+        return retval;
+    }
 
     // how does this scene respond?
     // when this scene is active, all midi messages are sent to it
@@ -66,20 +110,30 @@ public class Gamma extends Scene
         // handle input
         if( msg.data1 == MidiCodes.CC )
         {
-            ;
+            if( msg.data2 == MidiCodes.EXPRESSION_ONE )
+            {
+                MidiTools.midi2float( msg.data3 ) => volumeOne;
+                <<< "echo one volume: ", volumeOne, msg.data3 >>>;
+            }
+            else if( msg.data2 == MidiCodes.EXPRESSION_TWO )
+            {
+                MidiTools.midi2float( msg.data3 ) => volumeTwo;
+                <<< "echo two volume: ", volumeTwo, msg.data3 >>>;
+            }
         }
         else if( msg.data1 == MidiCodes.NOTEON )
         {
-            if( msg.data3 )
-            {
-                for( int i; i < extensions.roots.size(); i++ )
-                {
-                    if( msg.data2 == extensions.roots[i] ) // look up the notes which we are applying extensions to
-                    {
-                        // handle extensions
-                        this.children << spork ~ outStack( extensions.extensions[msg.data2], 1::samp, states.released[msg.data2], out );
-                    }
-                }
+            if( volumeOne )
+            {   // this formatting is nice
+                this.children << spork ~ l_delayMidiMsg( msg, 
+                                                         2000::ms,
+                                                         out );
+            }
+            else if( volumeTwo )
+            {   // this formatting is nice
+                this.children << spork ~ l_delayMidiMsg( msg, 
+                                                         800::ms,
+                                                         out );
             }
         }
         else if( msg.data1 == MidiCodes.NOTEOFF )
