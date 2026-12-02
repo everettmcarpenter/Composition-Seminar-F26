@@ -26,12 +26,7 @@ public class MidiTools
 {
     fun static int midiRangeCheck( int in )
     {
-        if( in < 0 )
-            return 0;
-        else if( in > 127 )
-            return 0;
-        else
-            return in;
+        return in;
     }
 
     fun static float midi2float( int midi )
@@ -57,6 +52,48 @@ public class MidiTools
     {
         for( int i; i < 128; i++ )
             MidiTools.noteOff( i, out );
+    }
+
+    fun static MidiMsg copyMidiMsg( MidiMsg @ msg )
+    {
+        MidiMsg retval;
+        msg.data1 => retval.data1;
+        msg.data2 => retval.data2;
+        msg.data3 => retval.data3;
+        return retval;
+    }
+
+    // midi delay
+    fun static void delayMidiMsg( MidiMsg @ msg, dur t, MidiOut @ out )
+    {
+        copyMidiMsg( msg ) @=> MidiMsg send; // local copy
+        t => now; // wait
+        out.send( send ); // send
+        // easy as that
+        
+        // doo doo
+
+        // experimental test to see if we can prevent hanging notes
+        2.0 * t => now;
+        0 => send.data3;
+        out.send( send );
+    }
+
+    // transposing midi delay
+    fun static void delayMidiMsg( MidiMsg @ msg, dur t, int tr, MidiOut @ out )
+    {
+        copyMidiMsg( msg ) @=> MidiMsg send; // local copy
+        send.data2 + tr => send.data2;
+        t => now; // wait
+        out.send( send ); // send
+        // easy as that
+        
+        // doo doo
+
+        // experimental test to see if we can prevent hanging notes
+        2.0 * t => now;
+        0 => send.data3;
+        out.send( send );
     }
 }
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
@@ -190,7 +227,7 @@ public class Scene
     fun void extend( int extensionList[][] )
     {
         // allocate if we don't already have extensions
-        if( !extensions )
+        if( extensions == null )
             new SceneExtensions( extensionList ) @=> extensions;
         else // otherwise just map it
             extensions.map( extensionList );

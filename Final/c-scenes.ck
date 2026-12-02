@@ -14,6 +14,19 @@
 //      own.
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
+public class Dummy extends Scene
+{
+    fun void Dummy( GlobalStates handler )
+    {
+        handler @=> states; // now we have universal knowledge of note states
+    }
+
+    fun void handleInput( MidiMsg msg, MidiOut @ out )
+    {
+        updateState( msg );
+    }
+}
+
 public class Alpha extends Scene
 {
     fun void Alpha( GlobalStates handler )
@@ -37,72 +50,10 @@ public class Gamma extends Scene
         handler @=> states; // now we have universal knowledge of note states
     }
 
-    float volumeOne;
-    float volumeTwo;
-
-    // long midi delay
-    fun void l_delayMidiMsg( MidiMsg @ msg, dur t, MidiOut @ out )
-    {
-        t => now;
-        copyMidiMsg( msg ) @=> MidiMsg send;
-        send.data3 * volumeOne $ int => send.data3;
-        out.send( msg );
-    }
-
-    // long feedback midi delay
-    fun void lf_delayMidiMsg( MidiMsg @ msg, dur t, float feedback, MidiOut @ out )
-    {
-        // local copy
-        copyMidiMsg( msg ) @=> MidiMsg send;
-
-        // feedback
-        while( send.data3 >= 1 )
-        {
-            t => now;
-            send.data3 * volumeOne * feedback $ int => send.data3;
-            <<< send.data3 >>>;
-            out.send( msg );
-        }
-    }
-
-    // short midi delay
-    fun void s_delayMidiMsg( MidiMsg @ msg, dur t, MidiOut @ out )
-    {
-        t => now;
-        copyMidiMsg( msg ) @=> MidiMsg send;
-        send.data3 * volumeTwo $ int => send.data3;
-        out.send( msg );
-    }
-
-    // short feedback midi delay
-    fun void sf_delayMidiMsg( MidiMsg @ msg, dur t, float feedback, MidiOut @ out )
-    {
-        // local copy
-        copyMidiMsg( msg ) @=> MidiMsg send;
-
-        // feedback
-        while( send.data3 >= 1 )
-        {
-            t => now;
-            send.data3 * volumeTwo * feedback $ int => send.data3;
-            <<< send.data3 >>>;
-            out.send( msg );
-        }
-    }
-
-    fun MidiMsg copyMidiMsg( MidiMsg @ msg )
-    {
-        MidiMsg retval;
-        msg.data1 => retval.data1;
-        msg.data2 => retval.data2;
-        msg.data3 => retval.data3;
-        return retval;
-    }
-
     // how does this scene respond?
     // when this scene is active, all midi messages are sent to it
     // no other processing should be done
-    fun void handleInput( MidiMsg @ msg, MidiOut @ out )
+    fun void handleInput( MidiMsg msg, MidiOut @ out )
     {
         // state update
         updateState( msg );
@@ -110,31 +61,11 @@ public class Gamma extends Scene
         // handle input
         if( msg.data1 == MidiCodes.CC )
         {
-            if( msg.data2 == MidiCodes.EXPRESSION_ONE )
-            {
-                MidiTools.midi2float( msg.data3 ) => volumeOne;
-                <<< "echo one volume: ", volumeOne, msg.data3 >>>;
-            }
-            else if( msg.data2 == MidiCodes.EXPRESSION_TWO )
-            {
-                MidiTools.midi2float( msg.data3 ) => volumeTwo;
-                <<< "echo two volume: ", volumeTwo, msg.data3 >>>;
-            }
+            ;
         }
         else if( msg.data1 == MidiCodes.NOTEON )
         {
-            if( volumeOne )
-            {   // this formatting is nice
-                this.children << spork ~ l_delayMidiMsg( msg, 
-                                                         2000::ms,
-                                                         out );
-            }
-            else if( volumeTwo )
-            {   // this formatting is nice
-                this.children << spork ~ l_delayMidiMsg( msg, 
-                                                         800::ms,
-                                                         out );
-            }
+            ;
         }
         else if( msg.data1 == MidiCodes.NOTEOFF )
         {
@@ -166,23 +97,27 @@ public class Epsilon extends Scene
         handler @=> states; // now we have universal knowledge of note states
     }
 
-    59 => int b3;
-    60 => int c4;
-    61 => int cs4;
-    66 => int fs4;
-    67 => int g4;
-    68 => int ab4;
+    37 => int db2;
     53 => int f3;
-    55 => int g3;
-    38 => int d2;
+    60 => int c4;
+    68 => int ab4;
+
     35 => int b1;
+
+    61 => int cs4;
+    67 => int g4;
+    
+    59 => int b3;
+    66 => int fs4;
+    55 => int g3;
+    
 
     float volume;
 
     // how does this scene respond?
     // when this scene is active, all midi messages are sent to it
     // no other processing should be done
-    fun void handleInput( MidiMsg @ msg, MidiOut @ out )
+    fun void handleInput( MidiMsg msg, MidiOut @ out )
     {
         // state update
         updateState( msg );
@@ -201,109 +136,110 @@ public class Epsilon extends Scene
             if( msg.data3 )
             {
                 // bar 1, bernouli style
-                if( states.noteStates[c4] && states.noteStates[ab4] && states.noteStates[f3] && states.noteStates[d2] )
+                if( states.noteStates[db2] && states.noteStates[f3] && states.noteStates[c4] && states.noteStates[ab4] )
                 {
+                    <<< "here >" >>>;
                     if( Math.randomf() < 0.28 )
                     {
-                        this.children << spork ~ outStack( [81],
-                                                            [msg.data3 * volume $ int],
+                        this.children << spork ~ outStack( [81], // a5
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
-                                                            states.released[d2],
+                                                            states.released[db2],
                                                             out );
                     }
                     else if( Math.randomf() < 0.35 )
                     {
-                        this.children << spork ~ outStack( [83],
-                                                            [msg.data3 * volume $ int],
+                        this.children << spork ~ outStack( [83], // b5
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
-                                                            states.released[d2],
+                                                            states.released[db2],
                                                             out );
                     }
                     else if( Math.randomf() < 0.40 )
                     {
-                        this.children << spork ~ outStack( [83],
-                                                            [msg.data3],
+                        this.children << spork ~ outStack( [89], // f6
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
-                                                            states.released[d2],
+                                                            states.released[db2],
                                                             out );
                     }
                 } // bar 2
-                else if( states.noteStates[c4] && states.noteStates[ab4] && states.noteStates[f3] && states.noteStates[b1] )
+                else if( states.noteStates[b1] && states.noteStates[f3] && states.noteStates[c4] && states.noteStates[ab4] )
                 {
                     if( Math.randomf() < 0.42 )
                     {
-                        this.children << spork ~ outStack( [75],
-                                                            [msg.data3 * volume $ int],
+                        this.children << spork ~ outStack( [75], // eb5
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
                     }
                     else if( Math.randomf() < 0.80 )
                     {
-                        this.children << spork ~ outStack( [84],
-                                                            [msg.data3 * volume $ int],
+                        this.children << spork ~ outStack( [84], // c6
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
                     }
                     else if( Math.randomf() < 0.72 )
                     {
-                        this.children << spork ~ outStack( [100],
-                                                            [msg.data3 * volume $ int],
+                        this.children << spork ~ outStack( [100], // e7
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
                     }
                 } // bar 3
-                else if( states.noteStates[cs4] && states.noteStates[g4] && states.noteStates[f3] && states.noteStates[b1] )
+                else if( states.noteStates[b1] && states.noteStates[f3] && states.noteStates[cs4] && states.noteStates[g4] )
                 {
                     if( Math.randomf() < 0.91 )
                     {
-                        this.children << spork ~ outStack( [79],
-                                                            [msg.data3 * volume $ int],
+                        this.children << spork ~ outStack( [79], // g5
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
                     }
                     else if( Math.randomf() < 0.62 )
                     {
-                        this.children << spork ~ outStack( [84],
-                                                            [msg.data3 * volume $ int],
+                        this.children << spork ~ outStack( [84], // c6
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
                     }
                     else if( Math.randomf() < 0.72 )
                     {
-                        this.children << spork ~ outStack( [86],
-                                                            [msg.data3 * volume $ int],
+                        this.children << spork ~ outStack( [86], // d6
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
                     }
                 } // bar 4
-                else if( states.noteStates[b3] && states.noteStates[fs4] && states.noteStates[g3] && states.noteStates[b1] )
+                else if( states.noteStates[b1] && states.noteStates[g3] && states.noteStates[b3] && states.noteStates[fs4] )
                 {
                     if( Math.randomf() < 0.55 )
                     {
-                        this.children << spork ~ outStack( [fs4 + 12],
-                                                            [msg.data3 * volume $ int],
+                        this.children << spork ~ outStack( [fs4 + 12], // fs5
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
                     }
                     else if( Math.randomf() < 0.64 )
                     {
-                        this.children << spork ~ outStack( [81],
-                                                            [msg.data3 * volume $ int],
+                        this.children << spork ~ outStack( [81], // a5
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
                     }
                     else if( Math.randomf() < 0.91 )
                     {
-                        this.children << spork ~ outStack( [95],
-                                                            [msg.data3 * volume $ int],
+                        this.children << spork ~ outStack( [95], // b6
+                                                            [Math.round( msg.data3 * volume ) $ int],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
@@ -353,7 +289,7 @@ public class Lambda extends Scene
     // how does this scene respond?
     // when this scene is active, all midi messages are sent to it
     // no other processing should be done
-    fun void handleInput( MidiMsg @ msg, MidiOut @ out )
+    fun void handleInput( MidiMsg msg, MidiOut @ out )
     {
         // state update
         updateState( msg );
@@ -374,7 +310,7 @@ public class Lambda extends Scene
                         // handle extensions push into stack of shreds
                         this.children << spork ~ outStack( extensions.extensions[msg.data2], 
                                                            createVelocityRow( msg.data3, 2, 12 ), 
-                                                           1::ms, 
+                                                           0::ms, 
                                                            states.released[msg.data2], 
                                                            out );
                     }
@@ -416,7 +352,7 @@ public class Theta extends Scene
     // how does this scene respond?
     // when this scene is active, all midi messages are sent to it
     // no other processing should be done
-    fun void handleInput( MidiMsg @ msg, MidiOut @ out )
+    fun void handleInput( MidiMsg msg, MidiOut @ out )
     {
         // state update
         updateState( msg );
@@ -440,7 +376,7 @@ public class Theta extends Scene
                                                            1::ms, 
                                                            states.released[msg.data2], 
                                                            out );
-                        // if we're playing the full chord
+                        /* if we're playing the full chord
                         if( states.noteStates[a4] && states.noteStates[db5] )
                         {
                             this.children << spork ~ firstChordTimer( out );
@@ -449,6 +385,7 @@ public class Theta extends Scene
                         {
                             this.children << spork ~ secondChordTimer( out );
                         }
+                        */
                     }
                 }
             }

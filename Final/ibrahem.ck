@@ -1,3 +1,23 @@
+
+// TODO:: 
+//        gamma delays are a little awkward, but chrysi enjoyed them. 
+//        consider moving them to global, so she can enable the delays whenever she'd like regardless of cell
+//          -- - - - Done. Added fallback to end of delay function that waits double the delay time and sends a note off ( see if that helps prevent hanging notes )
+//                          expresssion pedals adjust delay time, assign two footpedals to turn the delays on and off ( each )                      
+//
+//        move the cells which process input to the bottom row of the controller and create a "dummy" scene which is for any cells that do not process input
+//          -- - - - Done.
+//
+//        double checked epsilon 
+//          -- - - - Done.
+//
+//        BIG ! change (potentially)
+//        changed all handleInput() functions to take MidiMsg msg value instead of a reference MidiMsg @ msg
+//          -- - - - Done.
+//
+//        lambda for some reason has it's own unique extensions but also produces theta's extensions
+//          -- - -0- Not done. still struggling
+
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 //
 //  disklavier utilizes large note extensions where each note 
@@ -60,15 +80,11 @@ Hid keyboard;
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 // global state class
 GlobalStates states;
-Alpha alpha( states );
-Beta beta( states );
 Gamma gamma( states );
 Lambda lambda( states );
-Phi phi( states );
 Theta theta( states );
-Rho rho( states );
-Pi mypi( states );
 Epsilon epsilon( states );
+Dummy dummy( states );
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 
@@ -76,7 +92,7 @@ Epsilon epsilon( states );
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 // open keyboard 
 if( !keyboard.openKeyboard( keyboardID ) ) me.exit();
-cherr <= "keyboard '" <= keyboard.name() <= "' ready" <= "" <= IO.nl();
+    cherr <= "keyboard '" <= keyboard.name() <= "' ready" <= "" <= IO.nl();
 
 // open controller
 if( usingController )
@@ -96,33 +112,30 @@ if( usingDisk )
 
 
 
+
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 //                  data & control
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 // exit ticket
 Event exit;
 
-1 => int ALPHA; 90 => int ALPHA_MSG; // the pc corresponding with alpha
-2 => int BETA; 91 => int BETA_MSG;
-3 => int GAMMA; 92 => int GAMMA_MSG;
+// scene enum and program change messages for each
+1 => int THETA; 90 => int THETA_MSG;
+2 => int GAMMA; 91 => int GAMMA_MSG;
+3 => int EPSILON; 92 => int EPSILON_MSG;
 4 => int LAMBDA; 93 => int LAMBDA_MSG;
-5 => int PHI; 94 => int PHI_MSG;
-6 => int THETA; 95 => int THETA_MSG;
-7 => int RHO; 96 => int RHO_MSG;
-8 => int PI; 97 => int PI_MSG;
-9 => int EPSILON; 98 => int EPSILON_MSG;
+0 => int DUMMY; 94 => int DUMMY_MSG;
+
+// pc messages for delay switches
+96 => int DELAY_ONE_SWITCH;
+97 => int DELAY_TWO_SWITCH;
+
 // current scene
-THETA => int activeScene; 
-/* scene enum
-    {
-        ALPHA = 1,
-        BETA,
-        GAMMA,
-        LAMBDA,
-        PHI,
-        THETA
-    }      
-*/
+DUMMY => int activeScene; 
+
+// delay lengths
+dur delayOne; dur delayTwo;
+int switchOne; int switchTwo;
 
 // trill count
 int trillCount;
@@ -149,7 +162,7 @@ if( disklavierIn.good() && disklavierOut.good() )
 
 // forever from here on out
 exit => now;
-
+// exit ticket
 MidiTools.flush( disklavierOut );
 
 
@@ -160,7 +173,7 @@ MidiTools.flush( disklavierOut );
 fun void transitionScene( int sceneTo ) // should be called using the enums
 {
     // transition
-    if( sceneTo >= ALPHA && sceneTo <= EPSILON && sceneTo != activeScene )
+    if( sceneTo != activeScene )
     {
         // flush all
         MidiTools.flush( disklavierOut );
@@ -169,24 +182,18 @@ fun void transitionScene( int sceneTo ) // should be called using the enums
         sceneTo => activeScene;
         // message
         cherr <= "Transitioning scenes . . . ";
-        if( sceneTo == ALPHA )
-            cherr <= "alpha";
-        else if( sceneTo == BETA )
-            cherr <= "beta";
-        else if( sceneTo == GAMMA )
+        if( sceneTo == GAMMA )
             cherr <= "gamma";
         else if( sceneTo == LAMBDA )
             cherr <= "lambda";
-        else if( sceneTo == PHI )
-            cherr <= "phi";
         else if( sceneTo == THETA )
             cherr <= "theta";
-        else if( sceneTo == RHO )
-            cherr <= "rho";
-        else if( sceneTo == PI )
-            cherr <= "pi";
         else if( sceneTo == EPSILON )
             cherr <= "epsilon";
+        else if( sceneTo == DUMMY )
+            cherr <= "dummy";
+
+        cherr <= " activeScene: " <= activeScene <= " ";
 
         // go
         cherr <= IO.nl();
@@ -195,24 +202,16 @@ fun void transitionScene( int sceneTo ) // should be called using the enums
 
 fun void cleanupScene()
 {
-    if( activeScene == ALPHA )
-        alpha.cleanup();
-    else if( activeScene == BETA )
-        beta.cleanup();
-    else if( activeScene == GAMMA )
+    if( activeScene == GAMMA )
         gamma.cleanup();
     else if( activeScene == LAMBDA )
         lambda.cleanup();
-    else if( activeScene == PHI )
-        phi.cleanup();
     else if( activeScene == THETA )
         theta.cleanup();
-    else if( activeScene == RHO )
-        rho.cleanup();
-    else if( activeScene == PI )
-        mypi.cleanup();
     else if( activeScene == EPSILON )
         epsilon.cleanup();
+    else if( activeScene == DUMMY )
+        dummy.cleanup();
 }
 
 // decrypt keyboard and edit global variables
@@ -262,24 +261,34 @@ fun void controllerShred( MidiIn @ c )
         {
             if( msg.data1 == MidiCodes.PROGRAMCHANGE )
             {
-                if( msg.data2 == ALPHA_MSG )
-                    transitionScene( ALPHA );
-                else if( msg.data2 == BETA_MSG )
-                    transitionScene( BETA );
-                else if( msg.data2 == GAMMA_MSG )
+                if( msg.data2 == GAMMA_MSG )
                     transitionScene( GAMMA );
                 else if( msg.data2 == LAMBDA_MSG )
                     transitionScene( LAMBDA );
-                else if( msg.data2 == PHI_MSG )
-                    transitionScene( PHI );
                 else if( msg.data2 == THETA_MSG )
                     transitionScene( THETA );
-                else if( msg.data2 == RHO_MSG )
-                    transitionScene( RHO );
-                else if( msg.data2 == PI_MSG )
-                    transitionScene( PI );
                 else if( msg.data2 == EPSILON_MSG )
                     transitionScene( EPSILON );
+                else if( msg.data2 == DUMMY_MSG )
+                    transitionScene( DUMMY );
+                else if( msg.data2 == DELAY_ONE_SWITCH )
+                    ( ++switchOne % 2 ) => switchOne;
+                else if( msg.data2 == DELAY_TWO_SWITCH )
+                    ( ++switchTwo % 2 ) => switchTwo;
+                <<< "switch one: ", switchOne, " switch two:", switchTwo >>>;
+            }
+            else if( msg.data1 == MidiCodes.CC )
+            {
+                if( msg.data2 == MidiCodes.EXPRESSION_ONE ) // volumes
+                {
+                    Math.clampf( MidiTools.midi2float( msg.data3 ) * 5000.0, 80.0, 5000.0 )::ms => delayOne;
+                    <<< "echo one length: ", delayOne, msg.data3 >>>;
+                }
+                else if( msg.data2 == MidiCodes.EXPRESSION_TWO )
+                {
+                    Math.clampf( MidiTools.midi2float( msg.data3 ) * 5000.0, 80.0, 5000.0 )::ms => delayTwo;
+                    <<< "echo two length: ", delayTwo, msg.data3 >>>;
+                }
             }
         }
     }
@@ -315,6 +324,24 @@ fun void disklavierShred( MidiIn @ in, MidiOut @ out )
             else if( activeScene == LAMBDA )
             {
                 lambda.handleInput( msg, out );
+            }
+
+            // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+            //          delays
+            // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+            if( switchOne )
+            { // this formatting is nice
+                MidiTools.delayMidiMsg( msg, 
+                                        delayOne, // delay length
+                                        Math.random2( 1, 3 ) * 12, // randomized octave
+                                        out ); // send it here
+            }
+            if( switchTwo )
+            { // this formatting is nice
+                MidiTools.delayMidiMsg( msg, 
+                                        delayTwo, // delay length
+                                        Math.random2( 1, 3 ) * 12, // randomized octave
+                                        out ); // send it here
             }
         }
     }
