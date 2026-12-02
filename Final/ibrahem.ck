@@ -131,7 +131,7 @@ Event exit;
 97 => int DELAY_TWO_SWITCH;
 
 // current scene
-DUMMY => int activeScene; 
+EPSILON => int activeScene; 
 
 // delay lengths
 dur delayOne; dur delayTwo;

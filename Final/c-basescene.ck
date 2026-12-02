@@ -235,7 +235,7 @@ public class Scene
         1 => hasExtensions;
     }
 
-    fun void updateState( MidiMsg @ msg )
+    fun void updateState( MidiMsg msg )
     {
         if( msg.data1 == MidiCodes.NOTEON || msg.data1 == MidiCodes.NOTEOFF )
             states.update( msg.data2 );

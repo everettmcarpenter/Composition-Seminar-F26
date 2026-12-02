@@ -112,7 +112,7 @@ public class Epsilon extends Scene
     55 => int g3;
     
 
-    float volume;
+    1.0 => float volume;
 
     // how does this scene respond?
     // when this scene is active, all midi messages are sent to it
@@ -135,10 +135,11 @@ public class Epsilon extends Scene
         {
             if( msg.data3 )
             {
+                <<< msg.data2, states.noteStates[msg.data2], msg.data3 >>>;
                 // bar 1, bernouli style
                 if( states.noteStates[db2] && states.noteStates[f3] && states.noteStates[c4] && states.noteStates[ab4] )
                 {
-                    <<< "here >" >>>;
+                    <<< "bar 1: ", "db2", states.noteStates[db2], " f3: ", states.noteStates[f3], " c4: ", states.noteStates[c4], " ab4: ", states.noteStates[ab4] >>>;
                     if( Math.randomf() < 0.28 )
                     {
                         this.children << spork ~ outStack( [81], // a5
@@ -147,7 +148,7 @@ public class Epsilon extends Scene
                                                             states.released[db2],
                                                             out );
                     }
-                    else if( Math.randomf() < 0.35 )
+                    if( Math.randomf() < 0.35 )
                     {
                         this.children << spork ~ outStack( [83], // b5
                                                             [Math.round( msg.data3 * volume ) $ int],
@@ -155,7 +156,7 @@ public class Epsilon extends Scene
                                                             states.released[db2],
                                                             out );
                     }
-                    else if( Math.randomf() < 0.40 )
+                    if( Math.randomf() < 0.40 )
                     {
                         this.children << spork ~ outStack( [89], // f6
                                                             [Math.round( msg.data3 * volume ) $ int],
@@ -166,6 +167,7 @@ public class Epsilon extends Scene
                 } // bar 2
                 else if( states.noteStates[b1] && states.noteStates[f3] && states.noteStates[c4] && states.noteStates[ab4] )
                 {
+                    <<< "bar 2: ", "b1", states.noteStates[b1], " f3: ", states.noteStates[f3], " c4: ", states.noteStates[c4], " ab4: ", states.noteStates[ab4] >>>;
                     if( Math.randomf() < 0.42 )
                     {
                         this.children << spork ~ outStack( [75], // eb5
@@ -174,7 +176,7 @@ public class Epsilon extends Scene
                                                             states.released[b1],
                                                             out );
                     }
-                    else if( Math.randomf() < 0.80 )
+                    if( Math.randomf() < 0.80 )
                     {
                         this.children << spork ~ outStack( [84], // c6
                                                             [Math.round( msg.data3 * volume ) $ int],
@@ -182,7 +184,7 @@ public class Epsilon extends Scene
                                                             states.released[b1],
                                                             out );
                     }
-                    else if( Math.randomf() < 0.72 )
+                    if( Math.randomf() < 0.72 )
                     {
                         this.children << spork ~ outStack( [100], // e7
                                                             [Math.round( msg.data3 * volume ) $ int],
@@ -193,6 +195,7 @@ public class Epsilon extends Scene
                 } // bar 3
                 else if( states.noteStates[b1] && states.noteStates[f3] && states.noteStates[cs4] && states.noteStates[g4] )
                 {
+                    <<< "bar 3: ", "b1", states.noteStates[b1], " f3: ", states.noteStates[f3], " cs4: ", states.noteStates[cs4], " g4: ", states.noteStates[g4] >>>;
                     if( Math.randomf() < 0.91 )
                     {
                         this.children << spork ~ outStack( [79], // g5
@@ -201,7 +204,7 @@ public class Epsilon extends Scene
                                                             states.released[b1],
                                                             out );
                     }
-                    else if( Math.randomf() < 0.62 )
+                    if( Math.randomf() < 0.62 )
                     {
                         this.children << spork ~ outStack( [84], // c6
                                                             [Math.round( msg.data3 * volume ) $ int],
@@ -209,7 +212,7 @@ public class Epsilon extends Scene
                                                             states.released[b1],
                                                             out );
                     }
-                    else if( Math.randomf() < 0.72 )
+                    if( Math.randomf() < 0.72 )
                     {
                         this.children << spork ~ outStack( [86], // d6
                                                             [Math.round( msg.data3 * volume ) $ int],
@@ -220,6 +223,7 @@ public class Epsilon extends Scene
                 } // bar 4
                 else if( states.noteStates[b1] && states.noteStates[g3] && states.noteStates[b3] && states.noteStates[fs4] )
                 {
+                    <<< "bar 4: ", "b1", states.noteStates[b1], " g3: ", states.noteStates[g3], " b3: ", states.noteStates[b3], " fs4: ", states.noteStates[fs4] >>>;
                     if( Math.randomf() < 0.55 )
                     {
                         this.children << spork ~ outStack( [fs4 + 12], // fs5
@@ -228,7 +232,7 @@ public class Epsilon extends Scene
                                                             states.released[b1],
                                                             out );
                     }
-                    else if( Math.randomf() < 0.64 )
+                    if( Math.randomf() < 0.64 )
                     {
                         this.children << spork ~ outStack( [81], // a5
                                                             [Math.round( msg.data3 * volume ) $ int],
@@ -236,7 +240,7 @@ public class Epsilon extends Scene
                                                             states.released[b1],
                                                             out );
                     }
-                    else if( Math.randomf() < 0.91 )
+                    if( Math.randomf() < 0.91 )
                     {
                         this.children << spork ~ outStack( [95], // b6
                                                             [Math.round( msg.data3 * volume ) $ int],
