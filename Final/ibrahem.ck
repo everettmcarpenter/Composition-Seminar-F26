@@ -17,6 +17,9 @@
 //
 //        lambda for some reason has it's own unique extensions but also produces theta's extensions
 //          -- - -0- Not done. still struggling
+//
+//        need kill button
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 //
@@ -131,10 +134,10 @@ Event exit;
 97 => int DELAY_TWO_SWITCH;
 
 // current scene
-EPSILON => int activeScene; 
+THETA => int activeScene; 
 
 // delay lengths
-dur delayOne; dur delayTwo;
+80::ms => dur delayOne; 400::ms => dur delayTwo;
 int switchOne; int switchTwo;
 
 // trill count
@@ -179,6 +182,7 @@ fun void transitionScene( int sceneTo ) // should be called using the enums
         MidiTools.flush( disklavierOut );
         cleanupScene();
         // swap
+        <<< "from: ", activeScene, " to: ", sceneTo >>>;
         sceneTo => activeScene;
         // message
         cherr <= "Transitioning scenes . . . ";
@@ -192,6 +196,9 @@ fun void transitionScene( int sceneTo ) // should be called using the enums
             cherr <= "epsilon";
         else if( sceneTo == DUMMY )
             cherr <= "dummy";
+
+        0 => switchOne;
+        0 => switchTwo;
 
         cherr <= " activeScene: " <= activeScene <= " ";
 
@@ -212,6 +219,8 @@ fun void cleanupScene()
         epsilon.cleanup();
     else if( activeScene == DUMMY )
         dummy.cleanup();
+
+    states.cleanup();
 }
 
 // decrypt keyboard and edit global variables
@@ -279,16 +288,19 @@ fun void controllerShred( MidiIn @ c )
             }
             else if( msg.data1 == MidiCodes.CC )
             {
-                if( msg.data2 == MidiCodes.EXPRESSION_ONE ) // volumes
-                {
-                    Math.clampf( MidiTools.midi2float( msg.data3 ) * 5000.0, 80.0, 5000.0 )::ms => delayOne;
-                    <<< "echo one length: ", delayOne, msg.data3 >>>;
-                }
-                else if( msg.data2 == MidiCodes.EXPRESSION_TWO )
-                {
-                    Math.clampf( MidiTools.midi2float( msg.data3 ) * 5000.0, 80.0, 5000.0 )::ms => delayTwo;
-                    <<< "echo two length: ", delayTwo, msg.data3 >>>;
-                }
+                /*
+                    if( msg.data2 == MidiCodes.EXPRESSION_ONE ) // volumes
+                    {
+                        Math.clampf( MidiTools.midi2float( msg.data3 ) * 5000.0, 80.0, 5000.0 )::ms => delayOne;
+                        <<< "echo one length: ", delayOne, msg.data3 >>>;
+                    }
+                    else if( msg.data2 == MidiCodes.EXPRESSION_TWO )
+                    {
+                        Math.clampf( MidiTools.midi2float( msg.data3 ) * 5000.0, 80.0, 5000.0 )::ms => delayTwo;
+                        <<< "echo two length: ", delayTwo, msg.data3 >>>;
+                    }
+                */
+                ;
             }
         }
     }
@@ -331,17 +343,17 @@ fun void disklavierShred( MidiIn @ in, MidiOut @ out )
             // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
             if( switchOne )
             { // this formatting is nice
-                MidiTools.delayMidiMsg( msg, 
-                                        delayOne, // delay length
-                                        Math.random2( 1, 3 ) * 12, // randomized octave
-                                        out ); // send it here
+                spork ~ MidiTools.delayMidiMsg( msg, 
+                                                delayOne, // delay length
+                                                Math.random2( 1, 3 ) * 12, // randomized octave
+                                                out ); // send it here
             }
             if( switchTwo )
             { // this formatting is nice
-                MidiTools.delayMidiMsg( msg, 
-                                        delayTwo, // delay length
-                                        Math.random2( 1, 3 ) * 12, // randomized octave
-                                        out ); // send it here
+                spork ~ MidiTools.delayMidiMsg( msg, 
+                                                delayTwo, // delay length
+                                                Math.random2( 1, 3 ) * 12, // randomized octave
+                                                out ); // send it here
             }
         }
     }

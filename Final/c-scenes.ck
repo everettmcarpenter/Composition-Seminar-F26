@@ -57,20 +57,6 @@ public class Gamma extends Scene
     {
         // state update
         updateState( msg );
-
-        // handle input
-        if( msg.data1 == MidiCodes.CC )
-        {
-            ;
-        }
-        else if( msg.data1 == MidiCodes.NOTEON )
-        {
-            ;
-        }
-        else if( msg.data1 == MidiCodes.NOTEOFF )
-        {
-            ;
-        }
     }
 }
 
@@ -113,6 +99,7 @@ public class Epsilon extends Scene
     
 
     1.0 => float volume;
+    int pedalState;
 
     // how does this scene respond?
     // when this scene is active, all midi messages are sent to it
@@ -120,7 +107,8 @@ public class Epsilon extends Scene
     fun void handleInput( MidiMsg msg, MidiOut @ out )
     {
         // state update
-        updateState( msg );
+        if( pedalState ) 
+            updateState( msg );
 
         // handle input
         if( msg.data1 == MidiCodes.CC )
@@ -128,7 +116,21 @@ public class Epsilon extends Scene
             if( msg.data2 == MidiCodes.EXPRESSION_ONE )
             {
                 MidiTools.midi2float( msg.data3 ) => volume;
+                if( volume < 0.4 )
+                    0 => volume;
                 <<< "probability volume: ", volume, msg.data3 >>>;
+            }
+            else if( msg.data2 == 64 ) // pedal
+            {
+                if( msg.data3 )
+                {
+                    1 => pedalState;
+                }
+                else if( msg.data3 == 0 )
+                {
+                    states.cleanup();
+                    0 => pedalState;
+                }
             }
         }
         else if( msg.data1 == MidiCodes.NOTEON )
@@ -137,13 +139,13 @@ public class Epsilon extends Scene
             {
                 <<< msg.data2, states.noteStates[msg.data2], msg.data3 >>>;
                 // bar 1, bernouli style
-                if( states.noteStates[db2] && states.noteStates[f3] && states.noteStates[c4] && states.noteStates[ab4] )
+                if( states.noteStates[db2] && states.noteStates[f3] && states.noteStates[c4] && states.noteStates[ab4] && volume > 0.4 )
                 {
                     <<< "bar 1: ", "db2", states.noteStates[db2], " f3: ", states.noteStates[f3], " c4: ", states.noteStates[c4], " ab4: ", states.noteStates[ab4] >>>;
                     if( Math.randomf() < 0.28 )
                     {
                         this.children << spork ~ outStack( [81], // a5
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[db2],
                                                             out );
@@ -151,7 +153,7 @@ public class Epsilon extends Scene
                     if( Math.randomf() < 0.35 )
                     {
                         this.children << spork ~ outStack( [83], // b5
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[db2],
                                                             out );
@@ -159,19 +161,19 @@ public class Epsilon extends Scene
                     if( Math.randomf() < 0.40 )
                     {
                         this.children << spork ~ outStack( [89], // f6
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[db2],
                                                             out );
                     }
                 } // bar 2
-                else if( states.noteStates[b1] && states.noteStates[f3] && states.noteStates[c4] && states.noteStates[ab4] )
+                else if( states.noteStates[b1] && states.noteStates[f3] && states.noteStates[c4] && states.noteStates[ab4] && volume > 0.4 )
                 {
                     <<< "bar 2: ", "b1", states.noteStates[b1], " f3: ", states.noteStates[f3], " c4: ", states.noteStates[c4], " ab4: ", states.noteStates[ab4] >>>;
                     if( Math.randomf() < 0.42 )
                     {
                         this.children << spork ~ outStack( [75], // eb5
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
@@ -179,7 +181,7 @@ public class Epsilon extends Scene
                     if( Math.randomf() < 0.80 )
                     {
                         this.children << spork ~ outStack( [84], // c6
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
@@ -187,19 +189,19 @@ public class Epsilon extends Scene
                     if( Math.randomf() < 0.72 )
                     {
                         this.children << spork ~ outStack( [100], // e7
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
                     }
                 } // bar 3
-                else if( states.noteStates[b1] && states.noteStates[f3] && states.noteStates[cs4] && states.noteStates[g4] )
+                else if( states.noteStates[b1] && states.noteStates[f3] && states.noteStates[cs4] && states.noteStates[g4] && volume > 0.4 )
                 {
                     <<< "bar 3: ", "b1", states.noteStates[b1], " f3: ", states.noteStates[f3], " cs4: ", states.noteStates[cs4], " g4: ", states.noteStates[g4] >>>;
                     if( Math.randomf() < 0.91 )
                     {
                         this.children << spork ~ outStack( [79], // g5
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
@@ -207,7 +209,7 @@ public class Epsilon extends Scene
                     if( Math.randomf() < 0.62 )
                     {
                         this.children << spork ~ outStack( [84], // c6
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
@@ -215,19 +217,19 @@ public class Epsilon extends Scene
                     if( Math.randomf() < 0.72 )
                     {
                         this.children << spork ~ outStack( [86], // d6
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
                     }
                 } // bar 4
-                else if( states.noteStates[b1] && states.noteStates[g3] && states.noteStates[b3] && states.noteStates[fs4] )
+                else if( states.noteStates[b1] && states.noteStates[g3] && states.noteStates[b3] && states.noteStates[fs4] && volume > 0.4 )
                 {
                     <<< "bar 4: ", "b1", states.noteStates[b1], " g3: ", states.noteStates[g3], " b3: ", states.noteStates[b3], " fs4: ", states.noteStates[fs4] >>>;
                     if( Math.randomf() < 0.55 )
                     {
                         this.children << spork ~ outStack( [fs4 + 12], // fs5
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
@@ -235,7 +237,7 @@ public class Epsilon extends Scene
                     if( Math.randomf() < 0.64 )
                     {
                         this.children << spork ~ outStack( [81], // a5
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
@@ -243,7 +245,7 @@ public class Epsilon extends Scene
                     if( Math.randomf() < 0.91 )
                     {
                         this.children << spork ~ outStack( [95], // b6
-                                                            [Math.round( msg.data3 * volume ) $ int],
+                                                            [msg.data3 * 2],
                                                             0::ms,
                                                             states.released[b1],
                                                             out );
@@ -307,6 +309,7 @@ public class Lambda extends Scene
         {
             if( msg.data3 )
             {
+                <<< "here " >>>;
                 for( int i; i < extensions.roots.size(); i++ )
                 {
                     if( msg.data2 == extensions.roots[i] ) // look up the notes which we are applying extensions to

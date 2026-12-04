@@ -84,6 +84,7 @@ public class MidiTools
     {
         copyMidiMsg( msg ) @=> MidiMsg send; // local copy
         send.data2 + tr => send.data2;
+        send.data3 * (tr / 12) => send.data3;
         t => now; // wait
         out.send( send ); // send
         // easy as that
@@ -176,6 +177,17 @@ public class GlobalStates
             pressed[note].broadcast();
         }
     }
+
+    fun void cleanup()
+    {
+        <<< "GlobalStates: cleaning up" >>>;
+        for( int i; i < 128; i++ )
+        {
+            pressed[i].broadcast();
+            released[i].broadcast();
+            0 => noteStates[i];
+        }
+    }
 }
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
@@ -235,7 +247,7 @@ public class Scene
         1 => hasExtensions;
     }
 
-    fun void updateState( MidiMsg msg )
+    fun void updateState( MidiMsg @ msg )
     {
         if( msg.data1 == MidiCodes.NOTEON || msg.data1 == MidiCodes.NOTEOFF )
             states.update( msg.data2 );
